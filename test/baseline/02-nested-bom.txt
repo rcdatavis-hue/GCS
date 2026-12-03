@@ -396,7 +396,7 @@ Costing Pricing Review Custom…
 | Supplier ⇅
 | Qty ⇅
 | Unit Cost ⇅
-| Cost Source
+| Cost Location
 | Inflation %
 | Total Cost ⇅
 | Landed Cost
@@ -444,7 +444,7 @@ L 1 └
 [30.00] [USD]
 | — ▾ |
 [0.00] %
-| 90.00 | · | [—] | · | ↑ parent | ↑ parent |
+| 90.00 | · | [—] | on parent | ↑ parent | ↑ parent |
 Q [Quotation]
 |
 ✎ ⚖ +Sub ▾ ✕
@@ -462,7 +462,7 @@ BOM L 1 └
 [0.00] [USD]
 | — ▾ |
 [0.00] %
-| 75.00 | · | [—] | · | ↑ parent | ↑ parent |
+| 75.00 | · | [—] | on parent | ↑ parent | ↑ parent |
 Q [Quotation]
 |
 ✎ ⚖ +Sub ▾ ✕
@@ -480,7 +480,7 @@ L 2 └
 [15.00] [USD]
 | — ▾ |
 [0.00] %
-| 60.00 | · | [—] | · | ↑ parent | ↑ parent |
+| 60.00 | · | [—] | on parent | ↑ parent | ↑ parent |
 Q [Quotation]
 |
 ✎ ⚖ +Sub ▾ ✕
@@ -498,7 +498,7 @@ L 2 └
 [7.50] [USD]
 | — ▾ |
 [0.00] %
-| 15.00 | · | [—] | · | ↑ parent | ↑ parent |
+| 15.00 | · | [—] | on parent | ↑ parent | ↑ parent |
 Q [Quotation]
 |
 ✎ ⚖ +Sub ▾ ✕
@@ -541,7 +541,7 @@ L 1 └
 [120.00] [USD]
 | — ▾ |
 [0.00] %
-| 240.00 | · | [—] | · | ↑ parent | ↑ parent |
+| 240.00 | · | [—] | on parent | ↑ parent | ↑ parent |
 Q [Quotation]
 |
 ✎ ⚖ +Sub ▾ ✕

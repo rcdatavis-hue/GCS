@@ -545,6 +545,17 @@ function gcsLatestCostIndex(rows, status, docKey) {
  let m = _gcsLatestIdx.get(rows);
  if (m) return m;
  m = new Map(); m.byBu = new Map();
+ // v0.28: rows on the same date are ordered by document number (highest wins) instead of feed row order, and the
+ // record keeps the part's previous cost (prev) so a large jump can be flagged.
+ const docN = r => { const n = parseFloat(String(r.docNo || '').replace(/[^0-9.]/g, '')); return isNaN(n) ? -1 : n; };
+ const newer = (a, b) => a.date > b.date || (a.date === b.date && docN(a) > docN(b));
+ const slim = r => ({ unitCost: r.unitCost, date: r.date, docNo: r.docNo, status: r.status, bu: r.bu });
+ const keep = (map, key, rec) => {
+  const cur = map.get(key);
+  if (!cur) { map.set(key, { ...rec, prev: null }); return; }
+  if (newer(rec, cur)) { map.set(key, { ...rec, prev: slim(cur) }); return; }
+  if (rec.date < cur.date && (!cur.prev || newer(rec, cur.prev))) cur.prev = slim(rec);
+ };
  for (const r of rows) {
   const pn = (r.itemNo || '').toString().toLowerCase().trim();
   if (!pn || !r.unitPrice) continue;
@@ -553,10 +564,8 @@ function gcsLatestCostIndex(rows, status, docKey) {
   const date = fmtDate(r.date) || '';
   const rec = { partNumber: r.itemNo.toString(), unitCost, ccy: 'USD', date, supplier: r.supplierName || '', docNo: (r[docKey] || '').toString(), status, qty: parseFloat(r.qty) || 1, bu: normDB(r.db) };
   const perBu = m.byBu.get(pn) || (m.byBu.set(pn, new Map()), m.byBu.get(pn));
-  const cb = perBu.get(rec.bu); if (!cb || cb.date < date) perBu.set(rec.bu, rec);
-  const cur = m.get(pn);
-  if (cur && cur.date >= date) continue;
-  m.set(pn, rec);
+  keep(perBu, rec.bu, rec);
+  keep(m, pn, rec);
  }
  m.byBu.forEach((v, k) => m.byBu.set(k, [...v.values()]));
  _gcsLatestIdx.set(rows, m);
@@ -1079,7 +1088,7 @@ return {
  if (!pn) return [];
  const [po, pq] = await Promise.all([loadSheet('purchaseOrders', false), loadSheet('purchaseQuotes', false)]);
  const best = new Map();
- const take = r => { const cur = best.get(r.bu); if (!cur || r.date > cur.date || (r.date === cur.date && r.status === 'Purchase Order' && cur.status !== 'Purchase Order')) best.set(r.bu, r); };
+ const take = r => { const cur = best.get(r.bu); if (!cur || r.date > cur.date || (r.date === cur.date && r.status === 'Purchase Order' && cur.status !== 'Purchase Order')) best.set(r.bu, r); }; // within one sheet the index already keeps the highest document number per date
  if (po) (gcsLatestCostIndex(po, 'Purchase Order', 'poNo').byBu.get(pn) || []).forEach(take);
  if (pq) (gcsLatestCostIndex(pq, 'Purchase Quote', 'docNum').byBu.get(pn) || []).forEach(take);
  return [...best.values()].sort((x, y) => y.date.localeCompare(x.date) || x.bu.localeCompare(y.bu));
@@ -1130,7 +1139,10 @@ return {
  const a = po ? gcsLatestCostIndex(po, 'Purchase Order', 'poNo').get(pn) : null;
  const b = pq ? gcsLatestCostIndex(pq, 'Purchase Quote', 'docNum').get(pn) : null;
  if (!a || !b) return a || b || null;
- return b.date > a.date ? b : a; // same date: the PO wins
+ const win = b.date > a.date ? b : a, lose = win === a ? b : a; // same date: the PO wins
+ // previous cost across both sheets: the newer of the winner's own previous record and the other sheet's latest
+ const prev = [win.prev, lose].filter(x => x && x.date <= win.date).sort((x, y) => y.date.localeCompare(x.date))[0] || null;
+ return { ...win, prev: prev ? { unitCost: prev.unitCost, date: prev.date, docNo: prev.docNo, status: prev.status, bu: prev.bu } : null };
  },
 
  async getCostHistory(partNumber, bu) {

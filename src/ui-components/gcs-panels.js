@@ -41,7 +41,7 @@ var GcsTabSettings = memo(function GcsTabSettings({ sheet, setCostingSheets, loc
     gcsH("div", { style: { display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', cursor: 'pointer', rowGap: 6 }, onClick: () => setOpen(o => !o), "data-gcs": "tab-strip" },
       gcsH("span", { style: { fontSize: 13, fontWeight: 700, color: 'var(--pcw-text-primary)' } }, (open ? "\u25BE " : "\u25B8 ") + (sheet.name || 'Tab')),
       gcsH("span", { style: { fontSize: 11.5, color: '#64748b', whiteSpace: 'nowrap' }, title: 'Click to change the tab type, segment, default markup level, discount and provisions' },
-        [st.type === 'option' ? (st.include ? 'Option · included' : 'Option · not included') : 'Plant section', 'Default ' + st.defaultLevel, 'Discount ' + discLabel].join(' \u00B7 ')),
+        [st.type === 'option' ? (st.include ? 'Option · included' : 'Option · not included · carries no project freight') : 'Plant section', 'Default ' + st.defaultLevel, 'Discount ' + discLabel].join(' \u00B7 ')),
       readiness && readiness.total > 0 ? gcsH("span", { "data-readiness": readiness.pct, title: `${readiness.ready} of ${readiness.total} lines have a cost and a markup`, style: { display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11.5, color: '#475569', whiteSpace: 'nowrap' } },
         'Ready ', gcsH("b", null, `${readiness.ready} / ${readiness.total}`),
         gcsH("span", { style: { width: 90, height: 6, borderRadius: 3, background: 'var(--pcw-surface-2, #eef0f2)', overflow: 'hidden', display: 'inline-block' } }, gcsH("span", { style: { display: 'block', height: '100%', width: readiness.pct + '%', background: gcsReadinessColor(readiness.pct), transition: 'width .4s' } }))) : null,
@@ -77,7 +77,8 @@ var GcsTabSettings = memo(function GcsTabSettings({ sheet, setCostingSheets, loc
             gcsH("td", { style: { padding: '3px 4px', fontWeight: 600, whiteSpace: 'nowrap' } }, l),
             gcsH("td", { style: { padding: '3px 4px', color: '#64748b', fontSize: 10.5 } }, GCS_MARKUP_NOTES[l]),
             gcsH("td", { style: { padding: '2px 4px', textAlign: 'right', whiteSpace: 'nowrap' } },
-              gcsPctInput(st.markup[l], v => upd({ markup: { ...(sheet.markup || {}), [l]: v } }), locked, `${l} margin % on sell`),
+              gcsH(NumInput, { className: "pcw-input pcw-mono text-xs", style: { width: 64, textAlign: 'right', padding: '3px 6px' }, value: st.markup[l], min: 0, max: GCS_MARKUP_MAX, isPercent: true, disabled: locked, title: `${l} margin % on sell (0 to 99.99)`, rejectInvalid: GCS_MARKUP_RANGE_MSG, "data-markup-level": l,
+                onChange: v => { if (!locked && gcsMarkupValid(Number(v)) && Number(v) !== Number(st.markup[l])) upd({ markup: { ...(sheet.markup || {}), [l]: Number(v) } }); } }),
               Number(st.markup[l]) !== GCS_DEFAULT_MARKUP[l] ? gcsH("span", { title: `Standard is ${fp(GCS_DEFAULT_MARKUP[l])}`, style: { color: '#b45309', fontSize: 10, marginLeft: 4 } }, `std ${fp(GCS_DEFAULT_MARKUP[l])}`) : null)))))),
       // Column 3: provisions
       gcsH("div", null, gcsLabel('Mandatory provisions (no margin)', 'Added to this tab as cost and sale at cost (PASS). Excel plant-section rows below the sub-total.'),
@@ -220,6 +221,8 @@ var GcsCostSourceCell = function GcsCostSourceCell({ n, bu, locked, updItemMerge
       style: { display: 'inline-flex', alignItems: 'center', gap: 3, border: 'none', background: 'none', cursor: n.partNumber ? 'pointer' : 'default', padding: 0 } },
       pv ? h("span", { style: { fontSize: 10, fontWeight: 800, padding: '1px 6px', borderRadius: 4, background: other ? '#fef3c7' : '#ede9fe', color: other ? '#92400e' : '#5b21b6' } }, pv.location || pv.short || '?') : h("span", { style: { color: '#cbd5e1', fontSize: 10 } }, "—"),
       pv && pv.short && pv.location ? h("span", { style: { fontSize: 9, color: '#64748b', fontWeight: 600 } }, pv.short) : null,
+      n.costPinBu ? h("span", { "data-cost-pin": n.costPinBu, title: `Kept on ${n.costPinBu}: refreshes take ${n.costPinBu}'s latest cost`, style: { fontSize: 9 } }, "\uD83D\uDCCC") : null,
+      gcsCostJump(n) ? h("span", { "data-cost-jump": n.id, title: `Check this cost: ${fc(n.costRef.cost)} is ${gcsCostJump(n).ratio >= 1 ? gcsCostJump(n).ratio.toFixed(1) + '\u00D7' : '1/' + (1 / gcsCostJump(n).ratio).toFixed(1) + ' of'} the previous ${n.costRef.prev.type === 'Purchase Order' ? 'PO' : n.costRef.prev.type === 'Purchase Quote' ? 'PQ' : 'cost'} (${fc(n.costRef.prev.cost)} USD, ${n.costRef.prev.date}${n.costRef.prev.doc ? ' ' + n.costRef.prev.doc : ''}). The feed's unit price may include the quantity.`, style: { fontSize: 10, color: '#b45309' } }, "\u26A0") : null,
       n.partNumber ? h("span", { style: { fontSize: 8, color: '#94a3b8' } }, "▾") : null),
     open ? ReactDOM.createPortal(h("div", { ref: popRef, "data-cost-picker": n.id, style: { position: 'fixed', top: open.top, left: open.left, width: 390, zIndex: 1200, background: 'var(--pcw-surface, #fff)', border: '1px solid var(--pcw-border, #e2e8f0)', borderRadius: 8, boxShadow: '0 12px 30px rgba(0,0,0,.25)', padding: 8, textAlign: 'left', fontSize: 12 } },
       h("div", { style: { fontWeight: 700, marginBottom: 6 } }, `Cost source location — ${n.partNumber}`),
@@ -237,7 +240,8 @@ var GcsCostSourceCell = function GcsCostSourceCell({ n, bu, locked, updItemMerge
             h("span", { style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: '#475569' }, title: `${o.docNo} · ${o.supplier}` }, o.supplier || o.docNo));
         })),
       h("div", { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 6, borderTop: '1px solid var(--pcw-border, #e2e8f0)', paddingTop: 6 } },
-        h("span", { style: { fontSize: 10.5, color: '#64748b' } }, "Latest cost per business unit, in USD."),
+        n.costPinBu ? h("button", { type: "button", "data-cost-unpin": n.id, disabled: locked, className: "pcw-btn pcw-btn-secondary", style: { fontSize: 11, padding: '2px 8px' }, title: 'Stop keeping this business unit: refreshes take the latest cost from any unit',
+          onClick: () => { updItemMerge(n.id, { costPinBu: null }); setOpen(null); } }, `Unpin ${n.costPinBu}`) : h("span", { style: { fontSize: 10.5, color: '#64748b' } }, "Latest cost per business unit, in USD. Picking one keeps it through refreshes."),
         h("button", { type: "button", className: "pcw-btn pcw-btn-secondary", style: { fontSize: 11, padding: '2px 8px' }, onClick: () => { setOpen(null); showCostHistory(n.id, n.partNumber, true); } }, "Full cost history"))),
       document.body) : null);
 };

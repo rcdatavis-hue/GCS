@@ -106,7 +106,7 @@ var GcsSetupView = (P) => {
         suField(t('quoteRef'), 'Your quote or project reference, used in file names and exports', suH(I, { value: proj.ref, onChange: e => set('ref', e.target.value), placeholder: 'Q-2026-001' })),
         suField(t('revision'), 'Increase each time the quote is formally revised and re-issued', suH(I, { type: 'number', min: '0', step: '1', value: proj.rev, onChange: e => set('rev', e.target.value.replace(/\D/g, '')), placeholder: '0' }))),
       suField(t('businessUnit'), 'Which company division is quoting', suH("div", null, suSeg(BUS, proj.bu, b => { if (!locked) setProj(p => ({ ...p, bu: b })); }, locked, 'bu'),
-        isCIT ? suH("div", { className: "pcw-cit-notice", style: { marginTop: 6 } }, "🇧🇷 CIT — Brazilian Import Tax tab active") : null)),
+        proj.bu === 'CIT' ? suH("div", { "data-setup": "cit-note", style: { marginTop: 6, fontSize: 11.5, color: '#64748b' } }, "CIT: Brazilian taxes are not calculated here yet (the SP Office method is still to be built).") : null)),
       suGrid(2,
         suField('Incoterm', "Seller's responsibility for delivery", suH(Sel, { value: proj.incoterm || 'EXW', onChange: e => set('incoterm', e.target.value) }, INCOTERMS.map(i => suH("option", { key: i }, i)))),
         suField('RFQ date', 'Date the customer sent the RFQ', suH(I, { type: 'date', value: proj.rfqDate || '', onChange: e => set('rfqDate', e.target.value) })))),

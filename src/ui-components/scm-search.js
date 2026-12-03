@@ -83,7 +83,7 @@ var ScmSearchPanel = function ScmSearchPanel({ onClose, costingSheets, activeShe
         models.push({ model: { ...m, Revision: fromFile.info.Revision || m.Revision, Status: fromFile.info.Status || m.Status }, lines: fromFile.lines, version: fromFile.version, fileName: fromFile.fileName, fromIndex: false });
       } else {
         if (folder && lib.source !== 'file') notes.push(`${m['Model Description']}: file "${m['File Name']}" not found in the folder; used the index lines.`);
-        models.push({ model: m, lines: (lib.linesByModel.get(m['Model ID']) || []), version: 1, fileName: m['File Name'], fromIndex: true });
+        { var _il = lib.linesByModel.get(m['Model ID']) || []; models.push({ model: m, lines: _il, version: _il.some(l => scmText(l.bomLevel) !== '') ? 2 : 1, fileName: m['File Name'], fromIndex: true }); } // v0.28: index lines with BOM levels keep their V2 structure
       }
     }
     fileModels.forEach(x => models.push({ model: x.model, lines: x.lines, version: x.version, fileName: x.fileName, fromIndex: false }));

@@ -322,10 +322,15 @@ const gcsCostFillPatch = (r, lc, plEntry, opts = {}) => {
   // EQD lines own their cost: only an explicit choice (the Cost Source picker) replaces it, and that ends EQD mode.
   if (gcsIsEqdLine(r) && !opts.explicit) return null;
   if (!opts.force && !gcsMayAutoCost(r)) return null;
+  // v0.28: a business unit picked in the Cost Location picker is kept: automatic fills and refreshes only take
+  // that unit's latest cost (gcsFeedLatestCost looks it up); anything else is ignored.
+  if (!opts.explicit && r.costPinBu && lc && lc.unitCost > 0 && (lc.bu || '') !== r.costPinBu) return null;
   if (lc && lc.unitCost > 0) {
     const cost = parseFloat(Number(lc.unitCost).toFixed(4));
     const p = { unitCost: cost, ccy: 'USD', costDate: lc.date || '', costLocation: lc.bu || '', source: 'Project Cost',
-      costRef: { type: lc.status || '', doc: lc.docNo || '', date: lc.date || '', qty: lc.qty, supplier: lc.supplier || '', bu: lc.bu || '', cost },
+      costRef: { type: lc.status || '', doc: lc.docNo || '', date: lc.date || '', qty: lc.qty, supplier: lc.supplier || '', bu: lc.bu || '', cost,
+        prev: lc.prev && lc.prev.unitCost > 0 ? { cost: lc.prev.unitCost, date: lc.prev.date || '', doc: lc.prev.docNo || '', type: lc.prev.status || '' } : null },
+      ...(opts.explicit ? { costPinBu: lc.bu || '' } : {}),
       _autoCost: true, _autoPricelist: false, manualSellPrice: null, ...(gcsIsEqdLine(r) ? { eqd: null } : {}) };
     if (!opts.keepSupplier && lc.supplier && (!r.supplier || r._autoSupplier === true)) { p.supplier = lc.supplier; p._autoSupplier = true; }
     return p;
@@ -337,7 +342,24 @@ const gcsCostFillPatch = (r, lc, plEntry, opts = {}) => {
   if (opts.clearIfNone && r._autoCost === true) return { unitCost: 0, costDate: '', costLocation: '', costRef: null, _autoCost: false, source: opts.defaultSource || '' };
   return null;
 };
-const gcsFeedLatestCost = async pn => { try { return pn && DataService.getLatestCost ? await DataService.getLatestCost(pn) : null; } catch (e) { return null; } };
+const gcsFeedLatestCost = async (pn, item) => {
+  try {
+    if (!pn) return null;
+    // A pinned business unit (chosen in the Cost Location picker): that unit's latest PO/PQ, or nothing.
+    if (item && item.costPinBu && DataService.getLatestCostByBU) { const all = await DataService.getLatestCostByBU(pn); return (all || []).find(r => (r.bu || '') === item.costPinBu) || null; }
+    return DataService.getLatestCost ? await DataService.getLatestCost(pn) : null;
+  } catch (e) { return null; }
+};
+// v0.28: an automatic cost far from the part's previous PO/PQ (3× or more either way) is flagged for a check —
+// e.g. a feed row whose unit price already includes the quantity.
+const GCS_COST_JUMP = 3;
+const gcsCostJump = item => {
+  const ref = item && item.costRef;
+  if (!ref || !ref.prev || !(ref.prev.cost > 0) || !(ref.cost > 0)) return null;
+  if (!(item._autoCost === true && Number(item.unitCost) === Number(ref.cost))) return null;
+  const ratio = ref.cost / ref.prev.cost;
+  return ratio >= GCS_COST_JUMP || ratio <= 1 / GCS_COST_JUMP ? { ratio, prev: ref.prev } : null;
+};
 
 // A cost (or its currency) changed by hand — typing, paste, fill down: the line no longer holds the automatic
 // cost, so its provenance is cleared (Excel modManualCostOverride) and a "Project Cost" source is cleared too,
@@ -348,7 +370,7 @@ const gcsManualCostPatch = (item, patch) => {
   const costChanged = patch.unitCost !== undefined && Number(patch.unitCost) !== Number(item.unitCost || 0);
   const ccyChanged = patch.ccy !== undefined && patch.ccy !== (item.ccy || 'USD');
   if (!costChanged && !ccyChanged) return out;
-  if (item._autoCost || item.costLocation || item.costRef) { out._autoCost = false; out.costLocation = ''; out.costRef = null; }
+  if (item._autoCost || item.costLocation || item.costRef || item.costPinBu) { out._autoCost = false; out.costLocation = ''; out.costRef = null; out.costPinBu = null; }
   if (costChanged) {
     if (item._autoPricelist) out._autoPricelist = false;
     if (item.source === 'Project Cost' && patch.source === undefined) out.source = '';
@@ -480,4 +502,19 @@ const gcsViewMigrate = v => {
   if (v._gcsViewV2) return v;
   const wasCosting = Object.keys(v).every(k => k.startsWith('_') || GCS_VIEW_KEEP.has(k) || !!v[k] === GCS_COSTING_V025.includes(k));
   return { ...(wasCosting ? gcsApplyView(v, 'costing') : v), _gcsViewV2: true };
+};
+
+// ── Markup range (v0.28): margin on sell must be ≥ 0 and < 100 ──
+const GCS_MARKUP_MAX = 99.99;
+const gcsMarkupValid = m => isFinite(m) && m >= 0 && m < 100;
+const GCS_MARKUP_RANGE_MSG = 'Markup is margin on sell: use 0% to 99.99%. 100% or more cannot be priced, and a negative markup would sell below cost.';
+// Small non-blocking message at the bottom of the window (used when an entry is refused).
+const gcsNotify = msg => {
+  try {
+    if (typeof document === 'undefined') return;
+    let el = document.getElementById('gcs-notify');
+    if (!el) { el = document.createElement('div'); el.id = 'gcs-notify'; el.setAttribute('role', 'status'); el.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:560px;background:#7f1d1d;color:#fff;padding:10px 16px;border-radius:8px;font:500 13px Inter,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3);z-index:99999;transition:opacity .2s'; document.body.appendChild(el); }
+    el.textContent = msg; el.style.opacity = '1';
+    clearTimeout(el._t); el._t = setTimeout(() => { el.style.opacity = '0'; }, 4500);
+  } catch (e) { }
 };

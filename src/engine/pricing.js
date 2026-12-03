@@ -58,32 +58,36 @@ const computePricing = ({ tree, items, frt, proj, brazilTaxes, brazilStates, isC
   const totalOutMargin = totalOutSP - totalOutCost;
 
   // ── Allocation bases (which root lines carry freight / Siscomex / AFRMM) ──
+  // v0.28: project freight (inbound, distributed outbound) is shared only across the offer: plant sections and
+  // included options. An excluded option carries none, so preparing one never changes the base offer.
+  const outOfOffer = n => { const st = sheetIdx.settingsOf(n); return !!st && !st.include; };
+  const offerTree = tree.filter(n => !outOfOffer(n));
   const skipPL = n => n.source === "Pricelist" && !forceAllocToPricelist;
   const hasImp = n => n.imported || (n.importedSubCount || 0) > 0;
   const hasAfr = n => n.afrmm || (n.afrmmSubCount || 0) > 0;
-  const eligibleCOGS = tree.reduce((s, n) => {
+  const eligibleCOGS = offerTree.reduce((s, n) => {
     if (skipPL(n)) return s;
     if (n.totalCOGS === 0 && !forceAllocToZeroCost.freight) return s;
     return s + n.totalCOGS;
   }, 0);
-  const afrmmCOGS = tree.reduce((s, n) => {
+  const afrmmCOGS = offerTree.reduce((s, n) => {
     if (!hasAfr(n)) return s;
     if (skipPL(n)) return s;
     if (n.totalCOGS === 0 && !forceAllocToZeroCost.afrmm) return s;
     return s + n.totalCOGS;
   }, 0);
-  const eligibleFreightCount = tree.reduce((c, n) => {
+  const eligibleFreightCount = offerTree.reduce((c, n) => {
     if (skipPL(n)) return c;
     if (n.totalCOGS === 0 && !forceAllocToZeroCost.freight) return c;
     return c + 1;
   }, 0);
-  const eligibleSiscomexCount = tree.reduce((c, n) => {
+  const eligibleSiscomexCount = offerTree.reduce((c, n) => {
     if (!hasImp(n)) return c;
     if (skipPL(n)) return c;
     if (n.totalCOGS === 0 && !forceAllocToZeroCost.siscomex) return c;
     return c + 1;
   }, 0);
-  const eligibleAfrmmCount = tree.reduce((c, n) => {
+  const eligibleAfrmmCount = offerTree.reduce((c, n) => {
     if (!hasAfr(n)) return c;
     if (skipPL(n)) return c;
     if (n.totalCOGS === 0 && !forceAllocToZeroCost.afrmm) return c;
@@ -103,7 +107,7 @@ const computePricing = ({ tree, items, frt, proj, brazilTaxes, brazilStates, isC
   inboundEntries.forEach(entry => {
     const tags = getFreightTags(entry);
     if (!tags.length) return;
-    freightTagInfo.set(entry.id, { tags, ...freightTagEligibility(tree, tags, forceAllocToPricelist, forceAllocToZeroCost) });
+    freightTagInfo.set(entry.id, { tags, ...freightTagEligibility(offerTree, tags, forceAllocToPricelist, forceAllocToZeroCost) });
   });
   const freightTagStatus = new Map();
   inboundEntries.forEach(entry => {
@@ -124,7 +128,7 @@ const computePricing = ({ tree, items, frt, proj, brazilTaxes, brazilStates, isC
   const computeAlloc = n => {
     const isPL = n.source === "Pricelist";
     const isZeroCost = n.totalCOGS === 0;
-    const skipAlloc = isPL && !forceAllocToPricelist;
+    const skipAlloc = (isPL && !forceAllocToPricelist) || outOfOffer(n);
     let fr = 0;
     if (!skipAlloc) {
       if (isZeroCost && !forceAllocToZeroCost.freight) {
@@ -208,13 +212,13 @@ const computePricing = ({ tree, items, frt, proj, brazilTaxes, brazilStates, isC
   };
 
   const outboundFreightAllocations = (() => {
-    if (!distributeOutboundFreight || totalOutSP === 0 || tree.length === 0) return {};
+    if (!distributeOutboundFreight || totalOutSP === 0 || offerTree.length === 0) return {};
     let totalBaseSP = 0;
     const baseSPs = {};
-    tree.forEach(item => { const b = baseLineSP(item); baseSPs[item.id] = b; totalBaseSP += b; });
+    offerTree.forEach(item => { const b = baseLineSP(item); baseSPs[item.id] = b; totalBaseSP += b; });
     if (totalBaseSP === 0) return {};
     const allocations = {};
-    tree.forEach(item => { allocations[item.id] = (baseSPs[item.id] / totalBaseSP) * totalOutSP; });
+    offerTree.forEach(item => { allocations[item.id] = (baseSPs[item.id] / totalBaseSP) * totalOutSP; });
     return allocations;
   })();
 

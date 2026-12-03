@@ -397,7 +397,7 @@ Costing Pricing Review Custom…
 | Supplier ⇅
 | Qty ⇅
 | Unit Cost ⇅
-| Cost Source
+| Cost Location
 | Inflation %
 | Total Cost ⇅
 | Landed Cost

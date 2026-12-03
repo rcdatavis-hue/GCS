@@ -77,7 +77,9 @@ const gcsScorecardData = ctx => {
   // costing confidence suggestion (Menus: High >80% recently quoted; Low = estimates / costs > 5 years)
   const base = lines.reduce((s, l) => s + l.cost, 0);
   const share = f => (base > 0 ? lines.filter(f).reduce((s, l) => s + l.cost, 0) / base : 0);
-  const recentQuoted = share(l => l.rigor === 'QUOTE' && (l.ageMonths === null || l.ageMonths <= 12));
+  // v0.28: a quotation only counts as recent when it has a cost date within 12 months (undated quotes are not evidence of a recent quote)
+  const recentQuoted = share(l => l.rigor === 'QUOTE' && l.ageMonths !== null && l.ageMonths <= 12);
+  const undatedQuoted = share(l => l.rigor === 'QUOTE' && l.ageMonths === null);
   const weak = share(l => l.rigor === 'ESTIMATE' || l.rigor === 'FACTOR' || (l.ageMonths !== null && l.ageMonths > 60));
   const costingConfidence = base <= 0 ? '' : recentQuoted >= 0.8 ? 'High' : weak > 0.2 ? 'Low' : 'Medium';
   // supplier currencies by block (share of native cost)
@@ -97,7 +99,7 @@ const gcsScorecardData = ctx => {
     header: { customer: name, ref: proj.ref || '', description: proj.name || '', office: GCS_SC_MENU.office[String(proj.bu || '').toUpperCase()] || '',
       location: [proj.customer && proj.customer.city, proj.customer && proj.customer.country].filter(Boolean).join(', '), agent: dealer > 0 ? 'Yes' : 'No' },
     suggest: { tier, existing: existing === true ? GCS_SC_MENU.existing : '', costingConfidence, costingConfidenceText: costingConfidence ? GCS_SC_MENU.confidence[costingConfidence] : '',
-      recentQuotedPct: recentQuoted * 100, weakPct: weak * 100 },
+      recentQuotedPct: recentQuoted * 100, undatedQuotedPct: undatedQuoted * 100, weakPct: weak * 100 },
     currency: { all: ccyMix(() => true), fab: ccyMix(l => l.block === 'fab'), third: ccyMix(l => l.block !== 'fab') },
     payCcy: sellCcy === 'USD' ? GCS_SC_MENU.payCcy[0] : ['GBP', 'BRL', 'EUR', 'CNY'].includes(sellCcy) ? GCS_SC_MENU.payCcy[1] : GCS_SC_MENU.payCcy[2],
     incoterm: GCS_SC_MENU.incoterm[String(proj.incoterm || '').toUpperCase()] || '', incotermRaw: proj.incoterm || '',
@@ -198,7 +200,7 @@ const gcsBuildScorecard = async data => {
   // GCS Lines sheet: notes + every line
   const rows = [
     ['GCS export', `${data.projectName} · ${h.ref} · costs in USD at the project rates · costing date ${data.asOf}`],
-    ['Suggested (check)', `Customer segmentation (Dashboard B18), Customer new/existing (G18), Costing confidence (B27): ${data.suggest.costingConfidence || 'n/a'} — ${data.suggest.recentQuotedPct.toFixed(0)}% of cost recently quoted, ${data.suggest.weakPct.toFixed(0)}% estimates or > 5 years old`],
+    ['Suggested (check)', `Customer segmentation (Dashboard B18), Customer new/existing (G18), Costing confidence (B27): ${data.suggest.costingConfidence || 'n/a'} — ${data.suggest.recentQuotedPct.toFixed(0)}% of cost recently quoted (dated within 12 months)${data.suggest.undatedQuotedPct >= 0.5 ? `, ${data.suggest.undatedQuotedPct.toFixed(0)}% quoted with no cost date (not counted as recent)` : ''}, ${data.suggest.weakPct.toFixed(0)}% estimates or > 5 years old`],
     ['Left for the review team', 'Region (sanctions / representation), relationship health, support to serve, fabricator flexibility, delivery period, liquidated damages, earn-outs, operations hours, delivery schedule, scope type, technical fit and sign-offs, payment terms, cash-flow milestones, contract terms, approvals'],
     data.incotermRaw && !data.incoterm ? ['Incoterm', `${data.incotermRaw} is not one of the scorecard's options (DDP, DAP, FCA/ExWorks); set it on the Dashboard`] : null,
     [],

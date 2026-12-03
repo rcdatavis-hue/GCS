@@ -56,6 +56,26 @@ in `src/engine/security.js`, commit and push. The service worker fetches the pag
 header badge for the new version.
 
 ## Changelog
+- v0.28 · 2026-12-03: fixes from an external review.
+  - One contract total: the print / HTML report, approval email (subject and body) and the XLSX Summary sheet use the GCS
+    contract value (tab prices rounded up, less discount, plus shipping) with the full GCS P&L; the old line-sum figure is
+    shown only as "line sales total (before provisions, rounding and discount)".
+  - CIT: the PCW line-level Brazilian taxes are off (NCM, II/IPI/PIS/COFINS/ICMS, Siscomex, AFRMM, "with tax" prices, the
+    Brazil tabs). CIT stays a business unit; the Excel SP Office method is to be rebuilt separately.
+  - Excluded options carry no project freight (inbound, supplier-tagged and distributed outbound are shared only across plant
+    sections and included options).
+  - Markup is margin on sell: 0% to 99.99%. Entries of 100% or more, or negative, are refused (line Custom %, tab markup
+    tables); existing ones are listed as errors (outbound freight entries in margin mode too).
+  - Approval hash v2 also covers each line's currency, cost source, supplier, cost location, discount and manual price,
+    plus exchange rates, dealer % and discount mitigation. Older approvals still verify with v1.
+  - Scorecard confidence: quotations with no cost date no longer count as "recently quoted".
+  - Cost location: picking a business unit pins it (📌); refreshes take that unit's latest PO/PQ. Typing a cost or a new
+    part number unpins it; "Unpin" in the picker too. Same-date feed rows: PO before PQ, then the highest document number.
+    A feed cost 3× or more away from the part's previous PO/PQ is flagged (⚠ in Cost Location, a warning in the list).
+  - SCM: an index-only import keeps the V2 BOM structure when the index lines have BOM levels.
+  - Nested sub-item lines show "on parent" in the Markup column (their cost rolls into the top line's markup).
+  - Fixed: rows with validation errors / warnings were never highlighted (the row context was built before the error list).
+  - Test: `test/review-fixes.js`.
 - v0.27 · 2026-11-25: the business-unit column (cost source location) is now headed "Cost Location"; "Cost Source" is
   only the Quotation / Pricelist / … column.
 - v0.26 · 2026-11-25: the Costing view also shows cost source location, inflation % and cost date. Layouts still on the

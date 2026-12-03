@@ -322,7 +322,7 @@ tr[draggable="true"]:active{cursor:grabbing;}
 .pcw-th-resizable:hover .pcw-resize-handle::after{background:rgba(148,163,184,.7);}
 .pcw-input-invalid{border-color:#ef4444 !important;background:#fef2f2 !important;}
 .pcw-input-invalid:focus{box-shadow:0 0 0 2px rgba(239,68,68,.12) !important;}
-GCSFixtureCIT · Q-TEST Rev 0 · Test CoFeed not connected35,000.00 BRLw/ Tax:43,244.09 BRLConfidenceVery High⚠️ 5↺Save▾⋯⌨️ Shortcuts
+GCSFixtureCIT · Q-TEST Rev 0 · Test CoFeed not connected29,000.00 BRLConfidenceVery High⚠️ 5↺Save▾⋯⌨️ Shortcuts
 ===== TAB ⚙ Setup
 
 SETUP
@@ -338,7 +338,7 @@ Revision
 [0]
 Business Unit
 CIW ECL CIT CIA
-🇧🇷 CIT — Brazilian Import Tax tab active
+CIT: Brazilian taxes are not calculated here yet (the SP Office method is still to be built).
 Incoterm
 [EXW]
 RFQ date
@@ -386,7 +386,7 @@ Add links
 
 Sheet 1 ✏️
 + Add Tab
-▸ Sheet 1 Plant section · Default CROWN (A) · Discount project 0.00% Ready 3 / 3 Confidence Very High 100.00% Cost 24,570.43 · Sales 34,806.61 BRL · EBITDA 9.41% No segment
+▸ Sheet 1 Plant section · Default CROWN (A) · Discount project 0.00% Ready 3 / 3 Confidence Very High 100.00% Cost 19,931.89 · Sales 26,790.54 BRL · EBITDA 5.60% No segment
 Costing Pricing Review Custom…
 [] 🔍
 ＋ Add Item SCM search EQD search ↩ ↪
@@ -397,16 +397,14 @@ Costing Pricing Review Custom…
 | Supplier ⇅
 | Qty ⇅
 | Unit Cost ⇅
-| Cost Source
+| Cost Location
 | Inflation %
 | Total Cost ⇅
 | Landed Cost
-| Imported? | AFRMM? | Category
+| Category
 | Markup ⇅
 | Unit Sell Price ⇅
 | Total Sell Price ⇅
-| Unit SP (w/ Tax) ⇅
-| Total SP (w/ Tax) ⇅
 | Cost Source ⇅
 | OPTIONS
 | [ ] |
@@ -423,12 +421,12 @@ Costing Pricing Review Custom…
 [1,200.00] [USD]
 | — ▾ |
 [0.00] %
-| 6,960.00 | 12,138.00 | [x] | [x] | [—] |
+| 6,960.00 | 9,152.13 | [—] |
 [Custom %] [30.00]
 |
 ✏️
-18,250.48
-| 18,250.48 | 22,853.10 | 22,853.10 |
+13,074.47
+| 13,074.47 |
 Q [Quotation]
 |
 ✓
@@ -447,12 +445,12 @@ Q [Quotation]
 [300.00] [USD]
 | — ▾ |
 [0.00] %
-| 3,480.00 | 4,576.06 | [ ] | [ ] | [—] |
+| 3,480.00 | 4,576.06 | [—] |
 [Custom %] [25.00]
 |
 ✏️
-3,210.89
-| 6,421.79 | 4,250.67 | 8,501.34 |
+3,050.71
+| 6,101.42 |
 Q [Quotation]
 |
 ✓
@@ -471,12 +469,12 @@ Q [Quotation]
 [0.00] [USD]
 | — ▾ |
 [0.00] %
-| 4,292.00 | 7,217.11 | [ ] | [ ] | [—] |
+| 4,292.00 | 5,643.81 | [—] |
 [Custom %] [20.00]
 |
 ✏️
-9,495.08
-| 9,495.08 | 11,889.65 | 11,889.65 |
+7,054.76
+| 7,054.76 |
 Q [Quotation]
 |
 ✓
@@ -495,7 +493,7 @@ L 1 └
 [500.00] [USD]
 | — ▾ |
 [0.00] %
-| 2,900.00 | · | [x] ↑ via parent | [x] ↑ via parent | [—] | · | ↑ parent | ↑ parent | — | ↑ parent |
+| 2,900.00 | · | [—] | on parent | ↑ parent | ↑ parent |
 Q [Quotation]
 |
 ✎ ⚖ +Sub ▾ ✕
@@ -513,32 +511,27 @@ L 1 └
 [80.00] [USD]
 | — ▾ |
 [0.00] %
-| 1,392.00 | · | [x] ↑ via parent | [ ] | [—] | · | ↑ parent | ↑ parent | — | ↑ parent |
+| 1,392.00 | · | [—] | on parent | ↑ parent | ↑ parent |
 Q [Quotation]
 |
 ✎ ⚖ +Sub ▾ ✕
 |
 []
-| TOTALS — SHEET 1 | 14,732.00 BRL | 23,931.17 BRL | | | | | | 34,167.35 BRL | | 43,244.09 BRL | |
-| Outbound Freight 1 : Freight 46 — cost 1,500.00 BRL at 12.00% margin | distributed | | | |
-| TOTAL SELL PRICE (LINES) | 34,167.35 BRL | | 34,167.35 BRL | |
-| TOTAL SELL PRICE (WITH SALES TAXES) | 43,244.09 BRL | |
+| TOTALS — SHEET 1 | 14,732.00 BRL | 19,372.00 BRL | | | | 26,230.65 BRL | |
+| Outbound Freight 1 : Freight 46 — cost 1,500.00 BRL at 12.00% margin | 1,704.55 | |
+| LINE SALES TOTAL — ALL TABS, BEFORE PROVISIONS, ROUNDING AND DISCOUNT | 27,935.19 BRL | |
 
 ===== TAB 🚢 Freight & Tariffs
 
 Note: Items with Source = Pricelist are excluded from inbound freight and duty allocation. All other sources are included proportionally by COGS.
 Inbound Freight Entries
 All entries summed and allocated proportionally to eligible items. Add as many entries as needed.
-Description Cost Ccy AFRMM Supplier (optional) Transit (d) Cost ( BRL )
-[Freight 44] [700.00] [USD]
-[x] AFRMM?
-All suppliers ▾
+Description Cost Ccy Supplier (optional) Transit (d) Cost ( BRL )
+[Freight 44] [700.00] [USD] All suppliers ▾
 [7.00] d
 4,060.00 BRL
 ⚖ ✕
-[Freight 45] [100.00] [USD]
-[ ] AFRMM?
-All suppliers ▾
+[Freight 45] [100.00] [USD] All suppliers ▾
 [7.00] d
 580.00 BRL
 ⚖ ✕
@@ -557,213 +550,7 @@ GM% [12.00]
 ⚖ ✕
 + Add Outbound Entry (1/20)
 Transit: 7 d (longest entry) Total out cost: 1,500.00 BRL Total out sell: 1,704.55 BRL
-📦 Distribute Outbound Freight 1,704.55 BRL distributed across 3 items ✓ Distributed
-
-===== TAB 🇧🇷 Import Taxes
-
-🇧🇷 Import Taxes — CIT
-↻ Refresh Tax Rates & NCM
-Import taxes are TRUE COSTS added to Landed COGS. These include Customs Charges, Import Tax (II), AFRMM, and Siscomex. Sales taxes (IPI, PIS, COFINS, ICMS) are in the Sales Taxes tab - they are charged to customers and are creditable.
-USD/BRL: 5.8000
-⚓ AFRMM (Additional Freight for Merchant Marine Renewal)
-AFRMM is a surcharge on maritime freight (default 8%). Enable "AFRMM?" toggle on inbound freight entries in the Freight tab. Total AFRMM is allocated proportionally to items based on their cost.
-AFRMM Rate (%)
-[8.00] % (commonly 8% for renewal, 25% for additional services)
-Applicable Freight (BRL)
-4,060.00 BRL
-AFRMM @ 8 %
-324.80 BRL
-AFRMM ( BRL )
-324.80 BRL
-AFRMM is allocated proportionally to items (excluding Pricelist source) and included in Landed COGS. Configure freight entries in the Freight & Tariffs tab.
-📋 Siscomex Charges (Import Declaration Fees)
-Siscomex charges are tiered fees based on the number of imported items. Mark items as "Imported?" in the Costing tab. Charges are allocated equally across all unique imported items — each imported item carries the same Siscomex cost regardless of its value.
-Imported Items
-3 items
-Base DI Fee
-185.00 BRL
-Total Siscomex (BRL)
-261.70 BRL
-Total ( BRL )
-261.70 BRL
-Tiered Pricing: Item 1: R$ 29.50 · Items 2-3: R$ 23.60 · Items 4-10: R$ 17.70 · Items 11-20: R$ 11.80 · Items 21-50: R$ 5.90 · Items 51+: R$ 2.95
-Manual Override
-[ ] Override automatic calculation
-Using automatic tiered calculation
-📦 Customs Clearance Charges
-Customs Charges are fees for customs clearance (default 9% of COGS). This is an import cost added to Landed COGS. Editable per-item in the Import Taxes tab below.
-Default Customs Charges (%)
-[9.00] % of COGS
-[ ] Select All (root items)
-[ ] P-39 — Part 39 IMPORTED
-COGS: 6,960.00 BRL + Freight: 2,192.13 + Siscomex: 130.85 + AFRMM: 200.91
-CIF: 9,152.13 BRL = 9,152.13 BRL
-Import Tax
-2,654.12 BRL
-2,654.12 BRL · 29.00%
-NCM Code
-[]
-Customs %
-[9.00] %
-823.69 BRL
-II %
-[20.00] %
-1,830.43 BRL
-📦 P-41 — Imported assy (has imported sub-components)
-SUB P-42 — Part 42 IMPORTED
-COGS: 2,900.00 BRL + Siscomex share: 88.41 + AFRMM share: 123.89
-CIF: 3,112.30 BRL = 3,112.30 BRL
-Import Tax
-902.57 BRL
-902.57 BRL · 29.00%
-NCM Code
-[]
-Customs %
-[9.00] %
-280.11 BRL
-II %
-[20.00] %
-622.46 BRL
-SUB P-43 — Part 43 IMPORTED
-COGS: 1,392.00 BRL + Siscomex share: 42.44
-CIF: 1,434.44 BRL = 1,434.44 BRL
-Import Tax
-415.99 BRL
-415.99 BRL · 29.00%
-NCM Code
-[]
-Customs %
-[9.00] %
-129.10 BRL
-II %
-[20.00] %
-286.89 BRL
-Total Import Taxes
-Customs
-1,232.90 BRL
-1,232.90 BRL
-II
-2,739.77 BRL
-2,739.77 BRL
-TOTAL
-3,972.67 BRL
-3,972.67 BRL
-
-===== TAB 💰 Sales Taxes
-
-Sales Taxes — CIT
-↻ Refresh Tax Rates & NCM
-Sales taxes are charged to customers and are CREDITABLE. These are NOT included in Landed COGS. Tax base is the SELL PRICE after discount (without taxes), not COGS. These taxes: IPI, PIS, COFINS, ICMS. BOM sub-components are excluded — taxes apply at the top-level item level only.
-USD/BRL: 5.8000
-Tax Configuration
-Tariff Benefits (RECAP?)
-[No]
-Sales Type
-[Direct]
-ICMS Configuration
-ICMS (State VAT) rates vary by origin and destination state. Interstate rates: 7% or 12% depending on regions. Intrastate rates: typically 17-20%.
-Origin State (Import Entry)
-[SP - São Paulo]
-Destination State (Final Customer)
-[MG - Minas Gerais]
-Calculated ICMS Rate: 12 % (Interstate - São Paulo → Minas Gerais )
-[ ] Select All
-[ ] P-39 — Part 39
-Qty: 1 × Unit SP: 18,250.48 BRL
-Tax base (unit, after disc): 18,250.48 BRL = 18,250.48 BRL
-Sales Tax
-2,698.19 BRL
-2,698.19 BRL
-Unit SP w/ tax: 20,948.67 BRL
-NCM Code
-[]
-SAP Tax Code
-Feed required
-IPI %
-[0.00] %
-0.00 BRL
-↳ Imported — defaults 0% (NT)
-PIS %
-[1.65] %
-331.83 BRL
-COFINS %
-[7.60] %
-1,528.42 BRL
-ICMS Base %
-[100.00] %
-ICMS %
-[4.00] %
-837.95 BRL
-Tax base: Sell Price after discount. ICMS Base % modifies ICMS rate. ICMS base (BRL): SP + IPI + PIS + COFINS. ICMS auto-calculated from states.
-[ ] P-40 — Part 40
-Qty: 2 × Unit SP: 3,210.89 BRL
-Tax base (unit, after disc): 3,210.89 BRL = 3,210.89 BRL
-Sales Tax
-1,039.77 BRL
-1,039.77 BRL
-Unit SP w/ tax: 4,250.67 BRL
-NCM Code
-[]
-SAP Tax Code
-Feed required
-IPI %
-[5.00] %
-202.41 BRL
-PIS %
-[1.65] %
-58.38 BRL
-COFINS %
-[7.60] %
-268.90 BRL
-ICMS Base %
-[100.00] %
-ICMS %
-[12.00] %
-510.08 BRL
-Tax base: Sell Price after discount. ICMS Base % modifies ICMS rate. ICMS base (BRL): SP + IPI + PIS + COFINS. ICMS auto-calculated from states.
-[ ] P-41 — Imported assy
-Qty: 1 × Unit SP: 9,495.08 BRL
-Tax base (unit, after disc): 9,495.08 BRL = 9,495.08 BRL
-Sales Tax
-2,394.58 BRL
-2,394.58 BRL
-Unit SP w/ tax: 11,889.65 BRL
-NCM Code
-[]
-SAP Tax Code
-Feed required
-IPI %
-[0.00] %
-0.00 BRL
-PIS %
-[1.65] %
-172.64 BRL
-COFINS %
-[7.60] %
-795.18 BRL
-ICMS Base %
-[100.00] %
-ICMS %
-[12.00] %
-1,426.76 BRL
-Tax base: Sell Price after discount. ICMS Base % modifies ICMS rate. ICMS base (BRL): SP + IPI + PIS + COFINS. ICMS auto-calculated from states.
-Total Sales Taxes
-IPI
-404.83 BRL
-404.83 BRL
-PIS
-621.22 BRL
-621.22 BRL
-COFINS
-2,861.40 BRL
-2,861.40 BRL
-ICMS
-3,284.87 BRL
-3,284.87 BRL
-TOTAL
-7,172.31 BRL
-7,172.31 BRL
-💡 These taxes are charged to customers and are creditable. They are NOT included in your Landed COGS.
+📦 Distribute Outbound Freight 1,704.55 BRL shown as separate line item Separate
 
 ===== TAB 📅 Schedule
 
@@ -800,25 +587,26 @@ Outbound freight Freight 46
 
 ===== TAB 📊 Summary
 
-Contract value 35,000.00 BRL 43,244.09 BRL with sales taxes
-EBITDA 9.41% No target — segment not set
+Contract value 29,000.00 BRL 27,000.00 before discount
+EBITDA 5.60% No target — segment not set
 Cost confidence Very High Very High 100.00%
 Ready to quote 3 of 3 lines
 Needs attention 1
 Segment not set no EBITDA target to compare against Set segment
 By tab
 | Tab | Cost | Sales | EBITDA | Target | Confidence | Price | Discount
-| Sheet 1 | 24,570.43 | 34,806.61 | 9.41% | — | Very High 100.00% | 35,000.00 | —
-| Project | 24,570.43 | 34,806.61 | 9.41% | — | Very High 100.00% | 35,000.00 | —
-▸ Project P&L Excel GCS definitions Contribution 29.41% · Gross 19.41% · EBITDA 9.41%
+| Sheet 1 | 19,931.89 | 26,790.54 | 5.60% | — | Very High 100.00% | 27,000.00 | —
+| Project | 19,931.89 | 26,790.54 | 5.60% | — | Very High 100.00% | 27,000.00 | —
+▸ Project P&L Excel GCS definitions Contribution 25.60% · Gross 15.60% · EBITDA 5.60%
 Contract value EXW
-| Sheet 1 | 35,000.00 BRL
-| Rounded up, before discount | 35,000.00 BRL
+| Sheet 1 | 27,000.00 BRL
+| Rounded up, before discount | 27,000.00 BRL
 | Project discount [0.00] % | —
-| Total contract value | 35,000.00 BRL
-▸ Price build-up Cost 70.04% · margin 29.96% of line sales 34,167.35 BRL
+| Shipping & freight (outbound, not in EBITDA) | 2,000.00 BRL
+| Total contract value | 29,000.00 BRL
+▸ Price build-up Cost 69.35% · margin 30.65% of line sales 27,935.19 BRL
 ▸ Currencies and margin by line 1 currency · 3 lines
-▸ Selected Suppliers 1 supplier · top: Supplier A (101.71%)
+▸ Selected Suppliers 1 supplier · top: Supplier A (100.00%)
 ▸ Project details CIT · Test Co · EXW · 25 days lead time
 ▸ Approval & audit log Unlocked · no approvals yet
 Unlocked — editing on Approval Email Scorecard (.xlsx) Export HTML Export PDF ✓ Approve & lock
