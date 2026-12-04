@@ -58,6 +58,8 @@ in `src/engine/security.js`, commit and push. The service worker fetches the pag
 header badge for the new version.
 
 ## Changelog
+- Build date (2026-12-04): `build.js` now stamps `PCW_BUILD` with the day of the build; it had been left at 2026-11-25 since
+  v0.27, so the header badge looked out of date even on v0.29.
 - sw.js (2026-12-04): the network-first fetch for app files now uses `cache: 'no-cache'`, so a launch never gets a
   stale index.html from the browser HTTP cache (GitHub Pages max-age=600) after a deploy; cache renamed gcs-cache-v2.
   Same fix as the PCW.
