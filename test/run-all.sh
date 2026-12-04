@@ -2,7 +2,7 @@
 # Runs every suite against the built app and prints one line per suite (failures and the pass count).
 # Sample SCM / EQD files are read from SCM_DIR / EQD_DIR (defaults: ~/scm, ~/eqd).
 cd "$(dirname "$0")/.."; H=${1:-dist/index.html}; SCM=${SCM_DIR:-$HOME/scm}; EQD=${EQD_DIR:-$HOME/eqd}
-q() { grep -E '^FAIL|pass$|Error|error' | grep -v '^PASS ' | head -6; }
+q() { grep -E '^FAIL|pass$|passed$|ALL [0-9]+ PASS|Error|error' | grep -v '^PASS ' | head -6; }
 for t in gcs-ui cost-source feed-rates tab-totals scale-infl readiness discounts confidence scorecard \
          declutter review-fixes export-check export-html isolation; do
   echo "$t: $(timeout 400 node test/$t.js $H 2>&1 | q)"; done
