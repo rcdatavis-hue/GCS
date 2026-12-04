@@ -58,6 +58,9 @@ in `src/engine/security.js`, commit and push. The service worker fetches the pag
 header badge for the new version.
 
 ## Changelog
+- sw.js (2026-12-04): the network-first fetch for app files now uses `cache: 'no-cache'`, so a launch never gets a
+  stale index.html from the browser HTTP cache (GitHub Pages max-age=600) after a deploy; cache renamed gcs-cache-v2.
+  Same fix as the PCW.
 - v0.29 · 2026-12-04: test clean-up.
   - `export-check`, `export-html` and `isolation` had gone stale (they still looked for the pre-v0.25 buttons and only
     printed results). Rewritten as pass/fail tests on the new Save / Tools menus; `test/run-all.sh` added.

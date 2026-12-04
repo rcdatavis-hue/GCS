@@ -1,6 +1,6 @@
 // GCS service worker: works offline, but always tries the network first for the app page so a new upload
 // to GitHub Pages shows on the next load (no stale copies). Also receives .gcs / .pcw files shared to the app.
-const CACHE = 'gcs-cache-v1';
+const CACHE = 'gcs-cache-v2';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -27,8 +27,9 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;   // CDN libraries: browser cache
-  // App files: network first, cache as fallback (offline)
-  e.respondWith(fetch(req).then(res => {
+  // App files: network first, cache as fallback (offline). cache:'no-cache' revalidates with the server (a cheap 304)
+  // instead of trusting the browser HTTP cache, which GitHub Pages lets hold index.html for up to 10 minutes.
+  e.respondWith(fetch(req, { cache: 'no-cache' }).then(res => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
     return res;
   }).catch(() => caches.match(req).then(r => r || caches.match('./index.html'))));
