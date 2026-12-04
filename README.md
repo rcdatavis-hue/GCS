@@ -31,8 +31,10 @@ xlsx@0.18.5, jszip@3.10.1, @babel/parser):
   automatic/overridden inflation and scaling, tab discount, options, contract value, segment target, conversion of
   old files on load and after autosave). Cells are focused, then a 120 ms pause before typing: NumInput switches to
   edit mode on focus, and typing in the same instant can be lost (machine-speed only, not reachable by hand).
-- `test/export-check.js` / `test/export-html.js`: Excel export (GCS Summary sheet total = app) and HTML export run cleanly.
-- `test/isolation.js dist/index.html`: ignores and preserves PCW browser data; opens `.pcw` files.
+- `test/run-all.sh`: runs every suite below and prints one line each.
+- `test/export-check.js` / `test/export-html.js`: Excel export (GCS Summary and Summary sheets = app contract value, no
+  undefined/NaN cells) and the HTML / print report (contract value) across several fixtures.
+- `test/isolation.js`: ignores and preserves PCW browser data, autosaves under `gcs-state-v1`, opens `.pcw` files (~45 s).
 - `test/make-big.js` + `test/perf.js`: 10,000-line timing.
 - `test/scm-engine.js dist/index.html <SCM_Master_Index.xlsm> <model.xlsx>`: SCM parsing, search, V1/V2 line building,
   insertion and latest-cost picking against real files (15 checks).
@@ -56,6 +58,10 @@ in `src/engine/security.js`, commit and push. The service worker fetches the pag
 header badge for the new version.
 
 ## Changelog
+- v0.29 · 2026-12-04: test clean-up.
+  - `export-check`, `export-html` and `isolation` had gone stale (they still looked for the pre-v0.25 buttons and only
+    printed results). Rewritten as pass/fail tests on the new Save / Tools menus; `test/run-all.sh` added.
+  - Fixed: the Excel Summary sheet showed "Dealer Margin %: undefined%" (it read an old field name).
 - v0.28 · 2026-12-03: fixes from an external review.
   - One contract total: the print / HTML report, approval email (subject and body) and the XLSX Summary sheet use the GCS
     contract value (tab prices rounded up, less discount, plus shipping) with the full GCS P&L; the old line-sum figure is
